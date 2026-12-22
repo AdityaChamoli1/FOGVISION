@@ -15,6 +15,14 @@ only after the user taps the matching control. Camera frames stay in the page
 and are not recorded or uploaded. The contrast and night controls only change
 the displayed image; they are not an AI dehazing model.
 
+## Deploy on Vercel
+
+`vercel.json` sets `web/` as the static output directory, so the preview's
+`index.html` becomes the deployment homepage. A root `index.html` is also
+included as a fallback entry that opens `/web/index.html` when Vercel uses the
+repository root without the output-directory setting. Pushes to the connected
+GitHub production branch should start a new deployment.
+
 ## Run the Android app
 
 Requires Flutter 3.44 or later, Dart 3.12 or later, Android Studio, and an
