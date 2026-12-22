@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#070b10" />
+    <title>FogVision AI · Local Preview</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070b10;
+        --surface: #101821;
+        --surface-2: #14212c;
+        --line: #263744;
+        --cyan: #4de1e8;
+        --blue: #448bff;
+        --muted: #91a1af;
+        --warning: #ffc56a;
+        --text: #f5f8fa;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse at 25% -20%, rgba(55, 154, 184, .13), transparent 38rem),
+          var(--bg);
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .shell { max-width: 1280px; margin: 0 auto; padding: 26px 34px 44px; }
+      .topbar { display: flex; align-items: center; gap: 13px; margin-bottom: 34px; }
+      .brand-mark {
+        width: 45px; height: 45px; display: grid; place-items: center;
+        border-radius: 15px; color: #06191e; font-size: 23px;
+        background: linear-gradient(135deg, var(--cyan), var(--blue));
+        box-shadow: 0 8px 34px rgba(77, 225, 232, .14);
+      }
+      .brand { font-size: 14px; font-weight: 850; letter-spacing: 2px; }
+      .tagline { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .top-spacer { flex: 1; }
+      .local-badge, .eyebrow, .camera-badge, .chip {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--line); border-radius: 999px;
+      }
+      .local-badge { padding: 8px 11px; color: #b7f5f5; font-size: 10px; letter-spacing: 1px; }
+      .dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+      .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(290px, .85fr); gap: 23px; align-items: start; }
+      .main-column, .side-column { display: grid; gap: 18px; }
+      .hero {
+        position: relative; overflow: hidden; padding: 27px 29px 26px;
+        border: 1px solid #294955; border-radius: 23px;
+        background: linear-gradient(125deg, rgba(20, 47, 60, .94), rgba(16, 24, 33, .98) 64%);
+      }
+      .hero::after {
+        content: ""; position: absolute; right: -70px; top: -120px;
+        width: 300px; height: 300px; border: 1px solid rgba(77, 225, 232, .13); border-radius: 50%;
+        box-shadow: 0 0 0 34px rgba(77, 225, 232, .025), 0 0 0 68px rgba(77, 225, 232, .02);
+        pointer-events: none;
+      }
+      .eyebrow { border: 0; color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+      .hero h1 { position: relative; z-index: 1; margin: 18px 0 10px; font-size: clamp(31px, 4vw, 46px); line-height: 1.06; letter-spacing: -1.5px; }
+      .hero p { position: relative; z-index: 1; max-width: 600px; margin: 0; color: #b6c5cf; line-height: 1.55; font-size: 14px; }
+      .primary {
+        position: relative; z-index: 1; margin-top: 22px; padding: 13px 18px;
+        border: 0; border-radius: 14px; color: #062127; font-weight: 800;
+        background: var(--cyan); box-shadow: 0 8px 24px rgba(77, 225, 232, .14);
+      }
+      .primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+      .safety {
+        display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px;
+        color: #e8c98e; border: 1px solid #59411d; border-radius: 14px; background: #261d11;
+        font-size: 12px; line-height: 1.45;
+      }
+      .safety strong { color: #ffdaa0; }
+      .section-head { display: flex; align-items: end; justify-content: space-between; margin: 5px 2px -7px; }
+      .section-title { color: var(--cyan); font-size: 10px; font-weight: 850; letter-spacing: 1.5px; }
+      .section-subtitle { color: var(--muted); font-size: 11px; }
+      .camera-card, .status-card, .vision-card {
+        border: 1px solid var(--line); border-radius: 19px; background: var(--surface);
+      }
+      .camera-card { padding: 11px; }
+      .camera-view {
+        position: relative; overflow: hidden; display: grid; place-items: center;
+        min-height: 340px; aspect-ratio: 16 / 9; border-radius: 13px;
+        background:
+          radial-gradient(ellipse at center, rgba(52, 92, 105, .22), transparent 58%),
+          linear-gradient(145deg, #0c141b, #080d12);
+      }
+      .camera-view video { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; transition: filter .2s ease; }
+      .camera-empty { z-index: 1; padding: 22px; text-align: center; color: var(--muted); }
+      .camera-empty .camera-icon { display: block; margin: 0 auto 11px; color: #648292; font-size: 37px; }
+      .camera-empty strong { display: block; margin-bottom: 5px; color: #dbe4e9; font-size: 14px; }
+      .camera-empty span { font-size: 11px; }
+      .camera-badge { position: absolute; z-index: 2; top: 13px; padding: 7px 10px; background: rgba(7, 11, 16, .78); font-size: 9px; font-weight: 850; letter-spacing: .8px; }
+      .camera-badge.left { left: 13px; color: var(--cyan); border-color: rgba(77,225,232,.35); }
+      .camera-badge.right { right: 13px; color: var(--muted); }
+      .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff7979; }
+      .camera-safety {
+        position: absolute; z-index: 2; right: 13px; bottom: 13px; left: 13px;
+        padding: 10px 12px; border: 1px solid rgba(255,197,106,.3); border-radius: 11px;
+        color: #e6d1a7; background: rgba(16, 23, 31, .9); font-size: 10px; line-height: 1.4;
+      }
+      .camera-controls { padding: 15px 8px 4px; }
+      .control-row { display: flex; align-items: center; gap: 13px; }
+      .control-copy { min-width: 142px; }
+      .control-copy strong { display: block; font-size: 12px; }
+      .control-copy small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+      .segmented { display: flex; gap: 3px; margin-left: auto; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: #0b1117; }
+      .segmented button { padding: 8px 11px; border: 0; border-radius: 9px; color: var(--muted); background: transparent; font-size: 11px; }
+      .segmented button.active { color: #07171b; background: var(--cyan); font-weight: 800; }
+      .slider-row { display: flex; align-items: center; gap: 12px; margin: 13px 2px 7px; color: var(--muted); font-size: 11px; }
+      input[type="range"] { flex: 1; accent-color: var(--cyan); }
+      .range-value { width: 36px; text-align: right; color: #e7edf1; }
+      .night-row { display: flex; align-items: center; gap: 10px; padding: 9px 1px; }
+      .night-row input { width: 17px; height: 17px; accent-color: var(--cyan); }
+      .night-copy { flex: 1; font-size: 12px; }
+      .night-copy small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+      .secondary {
+        padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px;
+        color: #e6edf2; background: #0d141b; font-size: 11px;
+      }
+      .secondary:hover { border-color: #4b7481; }
+      .status-card { padding: 16px; display: flex; align-items: center; gap: 12px; }
+      .status-icon { width: 41px; height: 41px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 13px; color: var(--cyan); background: rgba(77, 225, 232, .1); font-size: 19px; }
+      .status-icon.blue { color: var(--blue); background: rgba(68, 139, 255, .12); }
+      .status-copy { min-width: 0; flex: 1; }
+      .status-copy strong { display: block; font-size: 12px; }
+      .status-copy p { overflow-wrap: anywhere; margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
+      .status-copy .pending { color: var(--warning); }
+      .footnote { margin-top: 3px !important; }
+      .vision-card { padding: 16px; }
+      .vision-heading { display: flex; align-items: center; gap: 11px; }
+      .vision-heading .status-icon { width: 38px; height: 38px; }
+      .vision-heading strong { font-size: 12px; }
+      .vision-heading small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+      .feature-list { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+      .feature-list li { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(38,55,68,.7); color: #bdc9d1; font-size: 10px; }
+      .feature-list span:last-child { color: var(--muted); text-align: right; }
+      .footer { margin: 21px 0 0; color: var(--muted); text-align: center; font-size: 10px; }
+      .notice { min-height: 16px; margin: 10px 0 0; color: var(--warning); font-size: 11px; }
+      @media (max-width: 850px) {
+        .shell { padding: 20px 17px 36px; }
+        .layout { grid-template-columns: 1fr; }
+        .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+        .side-column .section-head { grid-column: 1 / -1; }
+        .vision-card { grid-column: 1 / -1; }
+      }
+      @media (max-width: 560px) {
+        .shell { padding: 17px 13px 30px; }
+        .topbar { margin-bottom: 22px; }
+        .hero { padding: 22px 20px; }
+        .layout { gap: 16px; }
+        .camera-view { min-height: 310px; aspect-ratio: 4 / 5; }
+        .control-row { align-items: flex-start; flex-wrap: wrap; }
+        .segmented { margin-left: 0; }
+        .control-copy { flex: 1; }
+        .side-column { grid-template-columns: 1fr; }
+        .side-column .section-head, .vision-card { grid-column: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">◉</div>
+        <div>
+          <div class="brand">FOGVISION</div>
+          <div class="tagline">See better. Navigate smarter.</div>
+        </div>
+        <div class="top-spacer"></div>
+        <div class="local-badge"><span class="dot"></span> LOCAL PREVIEW</div>
+      </header>
+
+      <div class="layout">
+        <section class="main-column" aria-label="Camera preview">
+          <section class="hero">
+            <div class="eyebrow">✦ &nbsp; DRIVING VISIBILITY</div>
+            <h1>A clearer view<br />starts here.</h1>
+            <p>Open your device camera to preview a local contrast assist. It changes appearance only and cannot see through fog.</p>
+            <button class="primary" id="startCamera">◉ &nbsp; Open live camera</button>
+            <button class="secondary" id="stopCamera" hidden>Close camera</button>
+          </section>
+
+          <div class="safety"><span aria-hidden="true">⚠</span><span><strong>Use only while parked.</strong> Contrast changes may hide detail. Do not use this preview to judge road safety.</span></div>
+
+          <div class="section-head">
+            <div class="section-title">LIVE VISION</div>
+            <div class="section-subtitle">Camera processing stays on this device</div>
+          </div>
+
+          <section class="camera-card">
+            <div class="camera-view" id="cameraView">
+              <video id="cameraVideo" autoplay muted playsinline hidden></video>
+              <div class="camera-empty" id="cameraEmpty">
+                <span class="camera-icon" aria-hidden="true">▣</span>
+                <strong>Camera is off</strong>
+                <span>Tap “Open live camera” to request access.</span>
+              </div>
+              <div class="camera-badge left" id="modeBadge">CONTRAST ASSIST</div>
+              <div class="camera-badge right"><span class="live-dot"></span><span id="liveLabel">STANDBY</span></div>
+              <div class="camera-safety">⚠ &nbsp; This display may change image fidelity. Obscured objects remain obscured.</div>
+            </div>
+            <div class="camera-controls">
+              <div class="control-row">
+                <div class="control-copy"><strong>Display assist</strong><small>Contrast only · no AI model</small></div>
+                <div class="segmented" role="group" aria-label="Preview mode">
+                  <button type="button" id="originalButton">Original</button>
+                  <button type="button" class="active" id="assistButton">Assist</button>
+                </div>
+              </div>
+              <label class="slider-row" for="intensity">
+                <span>Intensity</span>
+                <input id="intensity" type="range" min="0" max="100" value="45" />
+                <span class="range-value" id="intensityValue">45%</span>
+              </label>
+              <label class="night-row">
+                <input id="nightMode" type="checkbox" />
+                <span class="night-copy">Night display assist<small>Adjusts brightness and contrast only</small></span>
+              </label>
+              <p class="notice" id="cameraNotice" aria-live="polite"></p>
+            </div>
+          </section>
+        </section>
+
+        <aside class="side-column" aria-label="Readiness and service status">
+          <div class="section-head">
+            <div class="section-title">DRIVE READINESS</div>
+            <div class="section-subtitle">Live browser status</div>
+          </div>
+          <section class="status-card">
+            <div class="status-icon">⌖</div>
+            <div class="status-copy">
+              <strong>GPS location</strong>
+              <p id="gpsStatus">Location has not been checked</p>
+            </div>
+            <button class="secondary" id="checkGps">Check</button>
+          </section>
+          <section class="status-card">
+            <div class="status-icon blue">☁</div>
+            <div class="status-copy">
+              <strong>Weather &amp; visibility</strong>
+              <p class="pending">Weather provider not connected</p>
+              <p class="footnote">No visibility reading is available.</p>
+            </div>
+          </section>
+          <section class="status-card">
+            <div class="status-icon">⌁</div>
+            <div class="status-copy">
+              <strong>Navigation</strong>
+              <p class="pending">Maps integration not configured</p>
+              <p class="footnote">No route or turn instructions are available.</p>
+            </div>
+          </section>
+          <div class="section-head">
+            <div class="section-title">VISION TOOLS</div>
+            <div class="section-subtitle">Foundation module</div>
+          </div>
+          <section class="vision-card">
+            <div class="vision-heading">
+              <div class="status-icon">☼</div>
+              <div><strong>Contrast assist</strong><small>Local display treatment · no AI</small></div>
+            </div>
+            <ul class="feature-list">
+              <li><span>Live camera</span><span id="cameraState">Waiting to start</span></li>
+              <li><span>Footage storage</span><span>Not recorded</span></li>
+              <li><span>Object detection</span><span>Not available</span></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+      <p class="footer">Keep attention on the road. Set up before driving.</p>
+    </main>
+    <script>
+      const video = document.querySelector('#cameraVideo');
+      const empty = document.querySelector('#cameraEmpty');
+      const startButton = document.querySelector('#startCamera');
+      const stopButton = document.querySelector('#stopCamera');
+      const cameraNotice = document.querySelector('#cameraNotice');
+      const cameraState = document.querySelector('#cameraState');
+      const modeBadge = document.querySelector('#modeBadge');
+      const intensity = document.querySelector('#intensity');
+      const intensityValue = document.querySelector('#intensityValue');
+      const nightMode = document.querySelector('#nightMode');
+      const originalButton = document.querySelector('#originalButton');
+      const assistButton = document.querySelector('#assistButton');
+      const gpsStatus = document.querySelector('#gpsStatus');
+      const checkGps = document.querySelector('#checkGps');
+      let stream = null;
+      let assistEnabled = true;
+      let facingMode = 'environment';
+
+      function updateFilter() {
+        const amount = Number(intensity.value) / 100;
+        const contrast = assistEnabled ? 1 + amount * 0.6 + (nightMode.checked ? 0.12 : 0) : 1;
+        const brightness = assistEnabled && nightMode.checked ? 1.12 : 1;
+        video.style.filter = assistEnabled ? `contrast(${contrast}) brightness(${brightness})` : 'none';
+        intensityValue.textContent = `${intensity.value}%`;
+        modeBadge.textContent = assistEnabled ? 'CONTRAST ASSIST' : 'ORIGINAL';
+        modeBadge.style.color = assistEnabled ? 'var(--cyan)' : '#fff';
+        originalButton.classList.toggle('active', !assistEnabled);
+        assistButton.classList.toggle('active', assistEnabled);
+      }
+
+      async function openCamera() {
+        cameraNotice.textContent = '';
+        if (!navigator.mediaDevices?.getUserMedia) {
+          cameraNotice.textContent = 'Camera access is unavailable. Open this page on localhost in a supported browser.';
+          return;
+        }
+        try {
+          stream?.getTracks().forEach((track) => track.stop());
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          });
+          video.srcObject = stream;
+          video.hidden = false;
+          empty.hidden = true;
+          startButton.hidden = true;
+          stopButton.hidden = false;
+          document.querySelector('#liveLabel').textContent = 'LIVE';
+          cameraState.textContent = 'Running on device';
+          updateFilter();
+        } catch (error) {
+          const messages = {
+            NotAllowedError: 'Camera permission was not granted. Allow it in the browser address bar, then try again.',
+            NotFoundError: 'No camera was found on this device.',
+            NotReadableError: 'The camera is busy in another app.',
+          };
+          cameraNotice.textContent = messages[error.name] || `Camera could not start: ${error.message || error.name}`;
+          cameraState.textContent = 'Unavailable';
+        }
+      }
+
+      function closeCamera() {
+        stream?.getTracks().forEach((track) => track.stop());
+        stream = null;
+        video.srcObject = null;
+        video.hidden = true;
+        empty.hidden = false;
+        startButton.hidden = false;
+        stopButton.hidden = true;
+        document.querySelector('#liveLabel').textContent = 'STANDBY';
+        cameraState.textContent = 'Waiting to start';
+      }
+
+      startButton.addEventListener('click', openCamera);
+      stopButton.addEventListener('click', closeCamera);
+      originalButton.addEventListener('click', () => { assistEnabled = false; updateFilter(); });
+      assistButton.addEventListener('click', () => { assistEnabled = true; updateFilter(); });
+      intensity.addEventListener('input', updateFilter);
+      nightMode.addEventListener('change', updateFilter);
+
+      checkGps.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          gpsStatus.textContent = 'Location is unavailable in this browser';
+          return;
+        }
+        checkGps.disabled = true;
+        checkGps.textContent = '…';
+        gpsStatus.textContent = 'Requesting location permission…';
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            gpsStatus.textContent = `${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}`;
+            checkGps.disabled = false;
+            checkGps.textContent = 'Check';
+          },
+          (error) => {
+            const messages = {
+              1: 'Location permission was denied',
+              2: 'Could not get a location fix',
+              3: 'Location request timed out',
+            };
+            gpsStatus.textContent = messages[error.code] || 'Location is unavailable';
+            checkGps.disabled = false;
+            checkGps.textContent = 'Check';
+          },
+          { enableHighAccuracy: false, timeout: 12000, maximumAge: 15000 },
+        );
+      });
+
+      window.addEventListener('pagehide', closeCamera);
+      updateFilter();
+    </script>
+  </body>
+</html>
